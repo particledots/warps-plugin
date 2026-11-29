@@ -1,4 +1,4 @@
-# Unofficial Warps — AU / VST3 port (work in progress)
+# Unofficial Warps — AU / VST3 port
 
 A plugin wrapper around the Mutable Instruments **Warps** DSP, taken from the open-source release
 (`pichenettes/eurorack`, `warps/dsp` + `warps/resources.*`, plus `stmlib`). Not a Mutable Instruments product.
@@ -61,7 +61,8 @@ until the vocoder has heard something, so turn the knob up to just below the top
 * **Verified here (Linux, October 2026):** the Warps DSP and wrapper compile with g++ and run at 44.1 / 48 / 96 kHz across all algorithms,
   the three internal oscillators and the frequency-shifter mode, with finite, bounded, non-silent output (`engine_test`).
   The plugin source files compile against the JUCE 8.0.6 headers without warnings.
-* **Not verified:** the macOS/AU build (until the GitHub run passes), loading in Logic on either Mac, whether Logic offers a sidechain menu for a
+* **Confirmed by the owner (Oct 2026):** the macOS build passes; it loads and works in Logic on the M4 Mac mini and the Intel Mac (fed by Unofficial Plaits Extended it gave ring-modulated sounds he liked); Pitch Snap (0.2.0) "all sounds great".
+* **Not verified:** whether Logic offers a sidechain menu for a
   MIDI-controlled-effect AU, the MIDI note to pitch behaviour in a real host, and **how closely it sounds like a real Warps**. No A/B against a module
   has been done. Use the "Main L/R" source mode if the sidechain does not work in Logic.
 * The UI is a basic custom panel. It is functional rather than polished.

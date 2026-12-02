@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<STATE>
+  <PARAM id="algorithm" value="0.6200000047683716"/>
+  <PARAM id="carrier" value="2.0"/>
+  <PARAM id="follow_midi" value="0.0"/>
+  <PARAM id="input_source" value="2.0"/>
+  <PARAM id="level1" value="0.7099999785423279"/>
+  <PARAM id="level2" value="0.3299999833106995"/>
+  <PARAM id="mode" value="1.0"/>
+  <PARAM id="osc_note" value="72.5"/>
+  <PARAM id="osc_tune" value="-3.5"/>
+  <PARAM id="output_mode" value="1.0"/>
+  <PARAM id="pitch_snap" value="2.0"/>
+  <PARAM id="timbre" value="0.1799999922513962"/>
+</STATE>

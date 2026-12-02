@@ -1,0 +1,12 @@
+level1|Level 1|v1|float|0 1 0.0001 1|default 0.5
+level2|Level 2|v1|float|0 1 0.0001 1|default 0.5
+algorithm|Algorithm|v1|float|0 1 0.0001 1|default 0
+timbre|Timbre|v1|float|0 1 0.0001 1|default 0.5
+osc_note|Osc Note|v1|float|0 127 0.01 1|default 60
+osc_tune|Osc Tune|v1|float|-12 12 0.01 1|default 0
+follow_midi|Osc Follows MIDI|v1|bool|0 1 1 1|default 1
+pitch_snap|Pitch Snap|v2|choice|0 2 1 1|default 0|Off;Steps;Semitones
+carrier|Carrier|v1|choice|0 3 1 1|default 0|External;Internal 1 (sine / saw);Internal 2 (triangle / pulse);Internal 3 (saw / noise)
+mode|Mode|v1|choice|0 1 1 1|default 0|Normal;Frequency shifter
+input_source|Modulator Source|v1|choice|0 2 1 1|default 0|Auto (sidechain if connected);Sidechain;Main input: L = carrier, R = modulator
+output_mode|Output|v1|choice|0 1 1 1|default 0|Main on both channels;Main left, Aux right

@@ -1,55 +1,85 @@
-#pragma once
-#include <juce_audio_processors/juce_audio_processors.h>
-#include "PluginProcessor.h"
+// The CrossWeave panel (the plug-in was called Unofficial Warps until version 0.3.0). Laid out at 680 x 552 units in the "gold
+// sections" look of the Anamnesis plugin and scaled to the window by the Zoom menu (75% to 200%). Only the look changed in
+// 0.3.0: the controls are the same parameters as before, in the same order.
+//
+// Drawing is split in two so the panel stays light to draw:
+//   - the fixed artwork (frames, titles, labels, knob arcs, flow lines) is a child component drawn once into a stored
+//     picture (redrawn only when the window opens or the zoom changes);
+//   - 30 times a second only the value texts under the knobs are redrawn, and only the ones that changed.
 
-// Simple flat look for rotary knobs.
-class WarpsLookAndFeel : public juce::LookAndFeel_V4
+#pragma once
+
+#include <juce_audio_processors/juce_audio_processors.h>
+#include <array>
+#include <functional>
+#include <vector>
+#include "PluginProcessor.h"
+#include "Controls.h"
+
+// A text on the panel and the room it has (panel units, x only), for the check program.
+struct CwFitItem
+{
+    juce::String what, text;
+    juce::Font font;
+    float x0, x1;
+};
+
+// Where a knob sits (panel units) and what it is, for the panel and the check program.
+struct CwKnobSpec { const char* id; const char* label; float x, y; };
+
+class CrossWeavePanel : public juce::Component, private juce::Timer
 {
 public:
-    WarpsLookAndFeel();
-    void drawRotarySlider (juce::Graphics&, int x, int y, int w, int h, float pos,
-                           float startAngle, float endAngle, juce::Slider&) override;
-    void drawToggleButton (juce::Graphics&, juce::ToggleButton&, bool highlighted, bool down) override;
+    explicit CrossWeavePanel (WarpsAudioProcessor&);
+    ~CrossWeavePanel() override;
+
+    void paintOverChildren (juce::Graphics&) override;
+
+    std::function<void (int)> onZoomChosen;
+
+    // ---- for the check program ----
+    juce::Component& getBackdrop() { return backdrop; }
+    juce::ComboBox& getZoomMenu() { return zoomMenu; }
+    static juce::Array<juce::Rectangle<int>> liveAreas();      // the areas redrawn 30 times a second (panel units)
+    static std::vector<CwFitItem> fitItems();                   // every text and the room it has
+    static constexpr int kNumKnobs = 6;
+    static const CwKnobSpec& knobSpec (int i);
+    const juce::String& getValueText (int i) const { return values[(size_t) i]; }
+    void refreshTexts() { updateTexts(); }                      // what the 30-times-a-second timer does
+
+private:
+    struct Backdrop : public juce::Component
+    {
+        explicit Backdrop (CrossWeavePanel& p) : owner (p) {}
+        void paint (juce::Graphics& g) override { owner.paintBackdrop (g); }
+        CrossWeavePanel& owner;
+    };
+
+    void timerCallback() override;
+    juce::String valueTextFor (int i, double v) const;
+    void updateTexts();
+    void paintBackdrop (juce::Graphics&);
+
+    WarpsAudioProcessor& proc;
+    AnmLookAndFeel lnf;
+    Backdrop backdrop { *this };
+    std::vector<std::unique_ptr<AnmKnob>> knobs;
+    std::vector<std::unique_ptr<AnmSegments>> segments;
+    juce::ComboBox zoomMenu;
+    std::array<juce::String, (size_t) kNumKnobs> values;
 };
 
 class WarpsEditor : public juce::AudioProcessorEditor
 {
 public:
     explicit WarpsEditor (WarpsAudioProcessor&);
-    ~WarpsEditor() override;
     void paint (juce::Graphics&) override;
     void resized() override;
+    CrossWeavePanel& getPanel() { return panel; }
+    void applyZoom (int zoomIndex);
 
 private:
-    using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
-    using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
-    using ComboAtt  = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
-
-    struct Knob
-    {
-        juce::Slider slider;
-        juce::Label label;
-        std::unique_ptr<SliderAtt> att;
-    };
-
-    struct Menu
-    {
-        juce::ComboBox box;
-        juce::Label label;
-        std::unique_ptr<ComboAtt> att;
-    };
-
-    void addKnob (Knob&, const juce::String& paramId, const juce::String& name);
-    void addMenu (Menu&, const juce::String& paramId, const juce::String& name, const juce::StringArray& items);
-
     WarpsAudioProcessor& proc;
-    WarpsLookAndFeel laf;
-
-    Knob level1, level2, algorithm, timbre, oscNote, oscTune;
-    Menu carrier, mode, source, output, pitchSnap;
-    std::unique_ptr<juce::ParameterAttachment> snapReadoutAtt, followReadoutAtt, tuneReadoutAtt;   // keep the pitch readouts in step
-    juce::ToggleButton followMidi { "OSC FOLLOWS MIDI" };
-    std::unique_ptr<ButtonAtt> followAtt;
-
+    CrossWeavePanel panel;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (WarpsEditor)
 };

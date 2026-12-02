@@ -33,12 +33,20 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
 
+    // The panel's zoom (saved with the project, not a control). Index into kZooms.
+    static constexpr int kNumZooms = 5;
+    static constexpr float kZooms[kNumZooms] = { 0.75f, 1.0f, 1.25f, 1.5f, 2.0f };
+    static constexpr int kDefaultZoom = 1;
+    int getZoom() const { return zoom.load(); }
+    void setZoom (int z) { zoom = juce::jlimit (0, kNumZooms - 1, z); }
+
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
     WarpsEngine engine;
     std::vector<float> carrierBuf, modBuf, mainOut, auxOut;
     int lastMidiNote = -1;
+    std::atomic<int> zoom { kDefaultZoom };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (WarpsAudioProcessor)
 };

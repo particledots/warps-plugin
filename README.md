@@ -1,4 +1,9 @@
-# Unofficial Warps — AU / VST3 port
+# CrossWeave (was Unofficial Warps) — AU / VST3 port
+
+**Status (2 Dec 2026): version 0.3.0.** Restyled in the "gold sections" look and renamed from "Unofficial Warps" to CrossWeave. Looks and name only: the same 12 controls in the same order, the same plug-in codes (`Warp` / `Ptdt`), and no change to the sound code, so projects saved with Unofficial Warps find it. Built and checked on GitHub (green run 46836764374, 134 panel checks, 0 failed). **Confirmed by Bryn in Logic on 2 Dec 2026: "everything works and looks good" (which Mac was not stated).** Details in `CHANGELOG.md`.
+
+If Logic keeps showing the old name, use Plug-in Manager > Reset & Rescan Selection and restart Logic. Delete the old "Unofficial Warps" `.component` / `.vst3` by hand (the easy installer removes the old `.component`; the `.vst3` is by hand).
+
 
 A plugin wrapper around the Mutable Instruments **Warps** DSP, taken from the open-source release
 (`pichenettes/eurorack`, `warps/dsp` + `warps/resources.*`, plus `stmlib`). Not a Mutable Instruments product.
@@ -6,7 +11,7 @@ Don't contact Emilie Gillet or Mutable Instruments about it.
 
 ## Easiest: let GitHub build it
 `.github/workflows/build.yml` builds the AU and VST3 on a macOS runner (universal arm64 + x86_64, macOS 11+).
-Download `Warps-macOS` from the latest run's Artifacts (Actions tab). `INSTALL.txt` inside covers the install.
+Download `CrossWeave-macOS` from the latest run's Artifacts (Actions tab). `INSTALL.txt` inside covers the install.
 
 ## Build it yourself (macOS)
 ```
@@ -14,10 +19,15 @@ brew install cmake
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release -j
 ```
-It shows up in Logic as "particledots: Unofficial Warps". The AU is declared as a *MIDI-controlled effect* (`aumf`),
+It shows up in Logic as "particledots: CrossWeave". The AU is declared as a *MIDI-controlled effect* (`aumf`),
 so the last MIDI note you play can set the internal oscillator's pitch.
 
 Headless DSP test (any OS): `cmake --build build --target engine_test && build/engine_test`
+
+Panel and plug-in layer check (needs JUCE, runs on Linux too, no host): `cmake -S . -B check-build -DWARPS_BUILD_PLUGIN=OFF -DWARPS_BUILD_CHECK=ON && cmake --build check-build --target WarpsCheck && check-build/.../WarpsCheck`. It compares the control list with the 0.2.0 one (`check/golden/`), loads a project saved by 0.2.0, checks that every text fits and the title fits at every zoom (in the drawn pixels), and that the 30-per-second update is lighter than drawing the whole panel. `WarpsCheck --snapshot <folder>` writes pictures of the panel; the build workflow also pushes them to the `panel-pictures` branch.
+
+## The panel (0.3.0)
+680 x 552 units, scaled by a Zoom menu (75% to 200%, saved with the project). Five gold-framed sections: Internal oscillator (Osc Note, Osc Tune, Pitch Snap, Osc Follows MIDI), Carrier (the carrier choice, Level 1), Modulator (Source, Level 2), Cross-modulation (Algorithm, Timbre, Mode) and Output. The thin flow lines show how signal really goes: the oscillator feeds the carrier only with an internal carrier (dotted), carrier and modulator go into the cross-modulation, and that goes to the output. Blue lamps mark the chosen setting. The fixed artwork is a stored picture; only the value texts under the knobs are redrawn 30 times a second.
 
 ## Inputs and outputs
 
@@ -62,10 +72,8 @@ until the vocoder has heard something, so turn the knob up to just below the top
   the three internal oscillators and the frequency-shifter mode, with finite, bounded, non-silent output (`engine_test`).
   The plugin source files compile against the JUCE 8.0.6 headers without warnings.
 * **Confirmed by the owner (Oct 2026):** the macOS build passes; it loads and works in Logic on the M4 Mac mini and the Intel Mac (fed by Unofficial Plaits Extended it gave ring-modulated sounds he liked); Pitch Snap (0.2.0) "all sounds great".
-* **Not verified:** whether Logic offers a sidechain menu for a
-  MIDI-controlled-effect AU, the MIDI note to pitch behaviour in a real host, and **how closely it sounds like a real Warps**. No A/B against a module
-  has been done. Use the "Main L/R" source mode if the sidechain does not work in Logic.
-* The UI is a basic custom panel. It is functional rather than polished.
+* **Confirmed by the owner (29 Nov 2026, both Macs):** Pitch Snap, and the Side Chain route works in Logic. **2 Dec 2026:** CrossWeave 0.3.0 works and looks good in Logic (Mac not stated).
+* **Not verified:** **how closely it sounds like a real Warps**. No A/B against a module has been done and none is planned. Use the "Main L/R" source mode if the sidechain does not work in your host.
 
 ## Where the source came from
 
